@@ -1,8 +1,16 @@
+/**
+ * @file analyzer.c
+ * @brief 数据分析进程：从管道读取原始数据，解析后写入共享内存
+ */
+
 #include "common.h"
 
+/**
+ * @brief 数据分析主函数：从管道读取数据，解析后写入共享内存
+ */
 void analyzer_main(void)
 {
-    close(pipe_fa[1]); /* close write end */
+    close(pipe_fa[1]);
     close(pipe_ad2[0]);
     close(pipe_ad2[1]);
     close(pipe_hb[0]);

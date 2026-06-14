@@ -1,8 +1,16 @@
+/**
+ * @file data_fetcher.c
+ * @brief 数据采集进程：周期读取 /proc/loadavg 和 /proc/meminfo，通过管道发送
+ */
+
 #include "common.h"
 
+/**
+ * @brief 数据采集主函数：循环读取系统数据并写入管道
+ */
 void data_fetcher_main(void)
 {
-    close(pipe_fa[0]); /* close read end */
+    close(pipe_fa[0]);
     close(pipe_ad2[0]);
     close(pipe_ad2[1]);
     close(pipe_hb[0]);
@@ -18,7 +26,7 @@ void data_fetcher_main(void)
         if (!running)
             break;
 
-        /* read /proc/loadavg */
+        // --- read /proc/loadavg ---
         FILE *fp = fopen("/proc/loadavg", "r");
         if (!fp)
         {
@@ -29,7 +37,7 @@ void data_fetcher_main(void)
         fscanf(fp, "%f", &load1);
         fclose(fp);
 
-        /* read memory info */
+        // --- read memory info ---
         long mem_total = 0, mem_avail = 0;
         fp = fopen("/proc/meminfo", "r");
         if (fp)

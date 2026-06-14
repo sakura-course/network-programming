@@ -1,10 +1,18 @@
+/**
+ * @file alarm_monitor.c
+ * @brief 告警进程：监控共享内存中的 CPU 负载，超阈值时通过管道发送告警
+ */
+
 #include "common.h"
 
+/**
+ * @brief 告警监控主函数：检测阈值，触发告警并发送管道消息
+ */
 void alarm_monitor_main(void)
 {
     close(pipe_fa[0]);
     close(pipe_fa[1]);
-    close(pipe_ad2[0]); /* close read end of alarm->display2 pipe */
+    close(pipe_ad2[0]);
     close(pipe_hb[0]);
     close(pipe_hb[1]);
 

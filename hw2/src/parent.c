@@ -1,5 +1,15 @@
+/**
+ * @file parent.c
+ * @brief 父进程：创建 IPC 资源，fork 所有子进程，信号监听和回收
+ */
+
 #include "common.h"
 
+/**
+ * @brief 信号处理：收到 SIGINT/SIGTERM 时广播退出标志
+ *
+ * @param sig 信号编号
+ */
 static void sig_handler(int sig)
 {
     (void)sig;
@@ -11,6 +21,9 @@ static void sig_handler(int sig)
     }
 }
 
+/**
+ * @brief 初始化 IPC 资源：共享内存、信号量、三对管道
+ */
 static void init_ipc(void)
 {
     int shm_id = shmget(SHM_KEY, sizeof(struct shared_data), IPC_CREAT | 0666);
@@ -55,6 +68,9 @@ static void init_ipc(void)
     }
 }
 
+/**
+ * @brief 清理 IPC 资源
+ */
 static void cleanup_ipc(void)
 {
     sem_close(sem);
@@ -63,6 +79,13 @@ static void cleanup_ipc(void)
     shmctl(shmget(SHM_KEY, 0, 0), IPC_RMID, NULL);
 }
 
+/**
+ * @brief fork 子进程并执行指定入口函数
+ *
+ * @param fn 子进程入口函数
+ *
+ * @return 子进程 PID，失败返回 -1
+ */
 static int spawn(void (*fn)(void))
 {
     fflush(stdout);
@@ -80,6 +103,13 @@ static int spawn(void (*fn)(void))
     return pid;
 }
 
+/**
+ * @brief fork 工作子进程
+ *
+ * @param id 工作进程编号
+ *
+ * @return 子进程 PID，失败返回 -1
+ */
 static int spawn_worker(int id)
 {
     fflush(stdout);
@@ -97,6 +127,9 @@ static int spawn_worker(int id)
     return pid;
 }
 
+/**
+ * @brief 父进程主函数：初始化 IPC，批量 fork 子进程，等待回收
+ */
 void parent_main(void)
 {
     pid_t pids[12];
@@ -122,7 +155,7 @@ void parent_main(void)
 
     printf("[Parent] All %d children spawned. Press Ctrl+C to stop.\n", idx);
 
-    /* parent must close all pipe ends so child reads get EOF */
+    // parent must close all pipe ends so child reads get EOF
     close(pipe_fa[0]);
     close(pipe_fa[1]);
     close(pipe_ad2[0]);

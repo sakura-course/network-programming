@@ -1,21 +1,34 @@
+/**
+ * @file server.c
+ * @brief TCP 并发服务器，fork 子进程处理客户端服务请求
+ */
+
 #define _POSIX_C_SOURCE 200809L
 
+#include <arpa/inet.h>
+#include <errno.h>
+#include <netinet/in.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <signal.h>
-#include <sys/wait.h>
 #include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
-#include <errno.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
+/** 监听队列长度 */
 #define BACKLOG 10
+/** 消息缓冲区大小 */
 #define BUFFER_SIZE 256
 
+/** 当前并发子进程数（父进程独占管理） */
 volatile sig_atomic_t concurrent_count = 0;
 
+/**
+ * @brief SIGCHLD 信号处理，回收僵尸进程并递减并发计数
+ *
+ * @param sig 信号编号（未使用）
+ */
 void sigchld_handler(int sig)
 {
     int saved_errno = errno;
@@ -32,6 +45,13 @@ void sigchld_handler(int sig)
     errno = saved_errno;
 }
 
+/**
+ * @brief 主函数：创建 TCP 套接字，监听连接，fork 子进程处理请求
+ *
+ * @param argc 命令行参数数量
+ * @param argv 命令行参数（IP 和端口）
+ * @return 程序退出码
+ */
 int main(int argc, char *argv[])
 {
     if (argc != 3)

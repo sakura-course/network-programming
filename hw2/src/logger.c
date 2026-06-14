@@ -1,5 +1,13 @@
+/**
+ * @file logger.c
+ * @brief 日志进程：周期从共享内存读取系统数据和工作进程心跳，写入日志文件
+ */
+
 #include "common.h"
 
+/**
+ * @brief 日志主函数：周期读取共享内存数据，写入日志文件
+ */
 void logger_main(void)
 {
     close(pipe_fa[0]);
@@ -31,7 +39,7 @@ void logger_main(void)
 
         time_t now = time(NULL);
         char *ts = ctime(&now);
-        ts[strlen(ts) - 1] = '\0'; /* strip newline */
+        ts[strlen(ts) - 1] = '\0';
 
         fprintf(log_fp, "[%s] CPU_load=%.2f  MEM_used=%.1f%%", ts, load, mem);
         for (int i = 0; i < NUM_WORKERS; i++)

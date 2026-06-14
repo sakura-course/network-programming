@@ -1,12 +1,20 @@
+/**
+ * @file health_monitor.c
+ * @brief 健康监控进程：接收工作进程心跳，写入共享内存心跳计数
+ */
+
 #include "common.h"
 
+/**
+ * @brief 健康监控主函数：接收工作进程心跳，更新共享内存计数
+ */
 void health_monitor_main(void)
 {
     close(pipe_fa[0]);
     close(pipe_fa[1]);
     close(pipe_ad2[0]);
     close(pipe_ad2[1]);
-    close(pipe_hb[1]); /* close write end */
+    close(pipe_hb[1]);
 
     printf("[Health %d] started\n", getpid());
 

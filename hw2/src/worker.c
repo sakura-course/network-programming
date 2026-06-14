@@ -1,12 +1,22 @@
+/**
+ * @file worker.c
+ * @brief 模拟工作进程：随机间隔通过管道发送心跳消息
+ */
+
 #include "common.h"
 
+/**
+ * @brief 工作进程主函数
+ *
+ * @param id 工作进程编号（0 ~ NUM_WORKERS-1）
+ */
 void worker_main(int id)
 {
     close(pipe_fa[0]);
     close(pipe_fa[1]);
     close(pipe_ad2[0]);
     close(pipe_ad2[1]);
-    close(pipe_hb[0]); /* close read end */
+    close(pipe_hb[0]);
 
     printf("[Worker%d %d] started\n", id, getpid());
 

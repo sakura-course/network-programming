@@ -1,0 +1,20 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "IoT chatroom with device query and control",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "nodes": "node iot-node.js temperature & node iot-node.js smoke & node iot-node.js fan & node iot-node.js lamp & node iot-node.js alarm & wait"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@yingluan/consolo": "^1.0.0",
+    "express": "^5.2.1",
+    "ws": "^8.21.0"
+  }
+}
